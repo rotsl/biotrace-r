@@ -63,17 +63,30 @@ per evidence record and columns \code{code}, \code{module}, \code{family},
 \code{dataset_id}, \code{figure_id}, \code{column}, \code{series}, \code{test},
 \code{sample_size}, \code{statistic}, \code{p_value}, \code{q_value},
 \code{effect_size}, \code{direction}, \code{contribution}, \code{explanation},
-\code{confounders_checked} (a list column) and \code{explained_by}.
-Example values are not included; they stay in \code{raw}.
+\code{confounders_checked} (a list column), \code{explained_by} and
+\code{details} (a list column). Seed replay details give the
+generator, seed, offset, subsequence, fitted \code{mu} and
+\code{sigma}, rounding unit, residuals and exact-match status.
+\code{statistic} is \code{NA} when the evidence has no statistic, as
+with metadata evidence. Example values are not included; they
+stay in \code{raw}.
 \item \code{biotrace_authenticity_datasets()}: a data frame with columns
 \code{id}, \code{path}, \code{format}, \code{sheet}, \code{rows}, \code{columns},
-\code{values_used}, \code{declared_origin}, \code{sampled} and
-\code{parse_warnings} (a list column).
+\code{file_columns}, \code{selected_columns}, \code{values_used},
+\code{declared_origin}, \code{sampled} and \code{parse_warnings} (a list
+column). \code{columns} and \code{selected_columns} count the columns
+selected for checking; \code{file_columns} counts the columns in
+the file. Both are \code{NA} in reports from before they were
+added.
 \item \code{biotrace_authenticity_figures()}: a data frame with columns
 \code{id}, \code{path}, \code{format}, \code{type}, \code{panels}, \code{series} (a list
 column), \code{points_extracted},
 \code{median_extraction_uncertainty}, \code{calibration_source},
-\code{absolute_values}, \code{declared_origin} and \code{parse_warnings}
+\code{absolute_values}, \code{declared_origin} and \code{parse_warnings}.
+\code{median_extraction_uncertainty} is in axis units when
+\code{absolute_values} is true, and in normalised 0 to 1
+axis fractions when it is false. It is a nominal
+pixel-conversion interval, not a measured error
 (a list column). Extracted points are not included.
 \item \code{biotrace_authenticity_label()}: the upstream label for the
 verdict, one of \code{authenticity:no-concern},

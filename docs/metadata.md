@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | Package | `biotrace` |
-| Version | `0.2.0` |
+| Version | `0.3.0` |
 | Author and maintainer | Rohan R |
 | ORCID | [0009-0005-9225-1775](https://orcid.org/0009-0005-9225-1775) |
 | License | Apache License 2.0 or later |

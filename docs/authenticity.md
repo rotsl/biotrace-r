@@ -127,6 +127,81 @@ gives the caps, the scoring bands and the full config reference.
 Optional AI observations in a report are advisory and separate.
 They are not authenticity evidence.
 
+## Seed replay, subsequences and coverage
+
+Normal, uniform, exponential and lognormal values are searched by
+affine standardised-sequence replay in the Action. For each
+generator and seed, values are fitted as `x = mu + sigma * z`, the
+fitted parameters are rounded, and the sequence is regenerated and
+checked against the observed rounding. Parameters do not need to
+sit on a round grid. The search covers whole columns, group
+subsequences from low-cardinality categorical columns, and odd and
+even row-position subsequences. Evidence details name the
+subsequence, fitted `mu` and `sigma`, residuals and exact-match
+status, and `biotrace_authenticity_evidence()` carries them in the
+`details` list column.
+
+Declared seeds run first, then common seeds, then the configured
+range at offset 0. The report states the searched space and
+`coverage_complete`. When a budget stops the search before the
+defined coverage completes, the report carries
+incomplete-coverage evidence and the verdict is
+`insufficient_evidence` unless other evidence is stronger.
+
+Evidence `statistic` can be null, as with metadata evidence. It
+reads as `NA` in the evidence data frame. Dataset summaries give
+`file_columns` for the columns in the file and `selected_columns`
+for the columns selected for checking.
+
+Extracted figure points are written to a CSV next to the report
+only when `report.include_extracted_points` is true in the config.
+The default is false. In R, set it through the `report` argument of
+`biotrace_integrity_config()`, for example
+`report = list(include_extracted_points = TRUE)`.
+
+## Native replay, transform hypotheses and coverage
+
+Exact replay is claimed only for stated native forms: Python
+`random.gauss`, `random.expovariate` and `random.random`; NumPy
+legacy normal, uniform, exponential and lognormal; NumPy PCG
+normal, uniform and lognormal; R `rnorm`, `runif` and `rlnorm`;
+Java `nextGaussian` and `nextDouble`. NumPy PCG exponential
+(ziggurat) and R `rexp` (Ahrens-Dieter) are not native exact
+replay. Exponential values for those generators, Java and the
+seeded JavaScript generators are tested as `-log(1-U)` and
+`-log(U)` transform hypotheses, and the report lists the
+combinations in `unsupported_combinations`. Discrete and shape
+distributions are parameter-grid transform hypotheses, apart from
+Python and R sample permutation forms for declared seeds.
+
+The seed replay object gives `stop_reason` (`complete`,
+`decisive_match`, `budget_exhausted` or `not_run`) beside
+`coverage_complete`. Older reports without `searched_space`,
+`coverage_complete` or `stop_reason` still read; the fields are
+absent or `NA` in summaries.
+
+Figure `median_extraction_uncertainty` is in axis units when
+`absolute_values` is true, and in normalised 0 to 1 axis
+fractions when it is false. It is a nominal pixel-conversion
+interval, not a measured extraction error.
+
+
+Near-match evidence is weak evidence. A near match is never exact
+and never stops the search decisively. Thresholds: maximum
+residual at most `max(2 * max(tolerance), 0.02 * abs(sigmaFit))`
+and RMSE at most `max(2 * max(tolerance), 0.005 * abs(sigmaFit))`
+for normal, uniform and exponential forms; in log space for
+lognormal forms, `max(1e-6, 0.02 * abs(sigmaFit))` and
+`max(1e-6, 0.005 * abs(sigmaFit))`. Reversed and sorted orders are
+not searched. Affine replay and legacy parameter-grid replay both
+search values as supplied.
+
+`median_extraction_uncertainty` is the median per-point nominal y
+uncertainty, a nominal 1.5-pixel conversion interval in axis
+units when `absolute_values` is true and in normalised 0 to 1
+axis fractions when it is false. It is not a measured extraction
+error and does not include plot-area detection error.
+
 ## Supported formats
 
 Dataset formats are CSV, TSV, semicolon separated, pipe separated

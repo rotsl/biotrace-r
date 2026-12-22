@@ -232,3 +232,61 @@ test_that("GitHub output parsing handles the disabled placeholder", {
   expect_identical(missing$authenticity_verdict, NA_character_)
   expect_identical(missing$authenticity_score, NA_integer_)
 })
+
+test_that("metadata evidence with a null statistic validates and reads", {
+  report <- .example_report_list()
+  report$authenticity <- list(
+    schema_version = "1.0", enabled = TRUE, mode = "advisory",
+    declared_origin = "measured", verdict = "no_concern_detected",
+    evidence_score = 0L, score_label = "evidence_index",
+    calibrated_probability = NULL, stability = "stable",
+    label = "authenticity:no-concern",
+    datasets = list(list(
+      id = "assay", path = "data/assay.csv", format = "csv",
+      rows = 30L, columns = 1L, file_columns = 3L,
+      selected_columns = 1L, values_used = 30L,
+      declared_origin = "measured", parse_warnings = list(),
+      sampled = FALSE)),
+    figures = list(),
+    seed_replay = list(
+      enabled = TRUE, generators_tried = list("python_random"),
+      seeds_tried = 1L, hypotheses_counted = 1L, best_match = NULL,
+      truncated = FALSE, coverage_complete = TRUE,
+      searched_space = "synthetic test"),
+    evidence = list(list(
+      code = "authenticity.metadata_figure_software",
+      module = "metadata", family = "metadata",
+      figure_id = "figure-1", test = "figure_software_string",
+      sample_size = 1L, statistic = NULL, p_value = NULL,
+      q_value = NULL, effect_size = NULL, direction = "neutral",
+      contribution = 0,
+      explanation = "Figure metadata names creation software.",
+      confounders_checked = list("metadata is easy to change"))),
+    evidence_total = 1L, evidence_truncated = FALSE,
+    findings = list(), confounders_checked = list(),
+    confounders_not_checked = list(),
+    recommended_next_evidence = list(), limits_hit = list(),
+    checks_skipped = list(), code_evidence = list(),
+    manuscript_statistics = list(), note = "synthetic test")
+  dir <- withr::local_tempdir()
+  path <- file.path(dir, "metadata.json")
+  writeLines(
+    jsonlite::toJSON(report, auto_unbox = TRUE, null = "null"), path)
+  expect_true(validate_biotrace_report(path))
+  parsed <- read_biotrace_report(path)
+  evidence <- biotrace_authenticity_evidence(parsed)
+  expect_equal(nrow(evidence), 1L)
+  expect_true(is.na(evidence$statistic))
+  expect_true(is.list(evidence$details))
+  datasets <- biotrace_authenticity_datasets(parsed)
+  expect_equal(datasets$file_columns, 3L)
+  expect_equal(datasets$selected_columns, 1L)
+  csv <- file.path(dir, "evidence.csv")
+  expect_equal(
+    biotrace:::biotrace_cli(
+      c("report", path, "--authenticity-evidence-csv", csv)),
+    0L)
+  expect_true(file.exists(csv))
+  expect_equal(
+    biotrace:::biotrace_cli(c("report", path, "--authenticity")), 0L)
+})

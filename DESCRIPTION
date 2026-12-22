@@ -1,7 +1,7 @@
 Package: biotrace
 Type: Package
 Title: R Integration for the 'BioTrace' 'GitHub' Action
-Version: 0.2.0
+Version: 0.3.0
 Date: 2026-12-22
 Authors@R: c(
     person(given = "Rohan",
@@ -39,4 +39,4 @@ Config/testthat/edition: 3
 VignetteBuilder: knitr
 SystemRequirements: Rscript on PATH for the installed CLI; no Node.js
     or 'TypeScript' required to install or use this package.
-Config/roxygen2/version: 8.1.0
+Config/roxygen2/version: 8.1.1

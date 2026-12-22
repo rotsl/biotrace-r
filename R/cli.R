@@ -326,6 +326,20 @@ biotrace_cli <- function(argv = commandArgs(trailingOnly = TRUE)) {
       function(v) paste(v, collapse = "; "),
       character(1)
     )
+    if ("details" %in% names(evidence)) {
+      evidence$details <- vapply(
+        evidence$details,
+        function(v) {
+          if (is.null(v)) {
+            ""
+          } else {
+            as.character(jsonlite::toJSON(v, auto_unbox = TRUE,
+                                          null = "null"))
+          }
+        },
+        character(1)
+      )
+    }
     .ensure_parent_dir(evidence_csv)
     utils::write.csv(evidence, evidence_csv, row.names = FALSE)
     cat(sprintf("Wrote %s\n", evidence_csv))

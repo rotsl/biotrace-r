@@ -45,11 +45,11 @@ install.packages(
 )
 ```
 
-To install the GitHub source at v0.2.0:
+To install the GitHub source at v0.3.0:
 
 ```r
 # install.packages("pak")
-pak::pak("rotsl/biotrace-r@v0.2.0")
+pak::pak("rotsl/biotrace-r@v0.3.0")
 ```
 
 ## Quick start

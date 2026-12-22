@@ -1,3 +1,11 @@
+# biotrace 0.3.0
+
+- Added coverage metadata, legacy report compatibility and updated authenticity documentation.
+
+- The shipped report schema now allows a null evidence `statistic`, matching `p_value`, `q_value` and `effect_size`, and names the seed replay searched space `searched_space` with a `coverage_complete` field. Metadata evidence with a null statistic validates, reads, and exports through the CLI.
+- `biotrace_authenticity_evidence()` gained a `details` list column with seed replay generator, seed, subsequence, fitted parameters and residuals. `biotrace_authenticity_datasets()` gained `file_columns` and `selected_columns`.
+- Documentation now covers affine standardised-sequence seed replay, group and parity subsequence search, coverage reporting, resolution heterogeneity evidence, and `report.include_extracted_points`.
+
 # biotrace 0.2.0
 
 ## Data authenticity check

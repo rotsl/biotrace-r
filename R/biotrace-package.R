@@ -74,7 +74,7 @@ biotrace_version <- function() {
   # BioTrace package.json version at the time of authoring. Used only for
   # documentation; biotrace does not assert this at runtime, because the
   # upstream release tag is the contract that matters to consumers.
-  "1.2.0"
+  "1.3.0"
 }
 
 # The installed version of this R package. Kept in sync with

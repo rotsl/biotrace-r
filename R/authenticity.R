@@ -58,17 +58,30 @@
 #'     `dataset_id`, `figure_id`, `column`, `series`, `test`,
 #'     `sample_size`, `statistic`, `p_value`, `q_value`,
 #'     `effect_size`, `direction`, `contribution`, `explanation`,
-#'     `confounders_checked` (a list column) and `explained_by`.
-#'     Example values are not included; they stay in `raw`.
+#'     `confounders_checked` (a list column), `explained_by` and
+#'     `details` (a list column). Seed replay details give the
+#'     generator, seed, offset, subsequence, fitted `mu` and
+#'     `sigma`, rounding unit, residuals and exact-match status.
+#'     `statistic` is `NA` when the evidence has no statistic, as
+#'     with metadata evidence. Example values are not included; they
+#'     stay in `raw`.
 #'   - `biotrace_authenticity_datasets()`: a data frame with columns
 #'     `id`, `path`, `format`, `sheet`, `rows`, `columns`,
-#'     `values_used`, `declared_origin`, `sampled` and
-#'     `parse_warnings` (a list column).
+#'     `file_columns`, `selected_columns`, `values_used`,
+#'     `declared_origin`, `sampled` and `parse_warnings` (a list
+#'     column). `columns` and `selected_columns` count the columns
+#'     selected for checking; `file_columns` counts the columns in
+#'     the file. Both are `NA` in reports from before they were
+#'     added.
 #'   - `biotrace_authenticity_figures()`: a data frame with columns
 #'     `id`, `path`, `format`, `type`, `panels`, `series` (a list
 #'     column), `points_extracted`,
 #'     `median_extraction_uncertainty`, `calibration_source`,
-#'     `absolute_values`, `declared_origin` and `parse_warnings`
+#'     `absolute_values`, `declared_origin` and `parse_warnings`.
+#'     `median_extraction_uncertainty` is in axis units when
+#'     `absolute_values` is true, and in normalised 0 to 1
+#'     axis fractions when it is false. It is a nominal
+#'     pixel-conversion interval, not a measured error
 #'     (a list column). Extracted points are not included.
 #'   - `biotrace_authenticity_label()`: the upstream label for the
 #'     verdict, one of `authenticity:no-concern`,
@@ -420,6 +433,7 @@ biotrace_authenticity <- function(report) {
     effect_size = numeric(0), direction = character(0),
     contribution = numeric(0), explanation = character(0),
     confounders_checked = I(list()), explained_by = character(0),
+    details = I(list()),
     stringsAsFactors = FALSE
   )
 }
@@ -454,6 +468,7 @@ biotrace_authenticity_evidence <- function(report) {
   frame$confounders_checked <- lapply(
     records, .record_strings, name = "confounders_checked")
   frame$explained_by <- chr("explained_by")
+  frame$details <- lapply(records, function(record) record$details)
   frame
 }
 
@@ -461,6 +476,7 @@ biotrace_authenticity_evidence <- function(report) {
   data.frame(
     id = character(0), path = character(0), format = character(0),
     sheet = character(0), rows = integer(0), columns = integer(0),
+    file_columns = integer(0), selected_columns = integer(0),
     values_used = integer(0), declared_origin = character(0),
     sampled = logical(0), parse_warnings = I(list()),
     stringsAsFactors = FALSE
@@ -484,6 +500,8 @@ biotrace_authenticity_datasets <- function(report) {
   frame <- data.frame(
     id = chr("id"), path = chr("path"), format = chr("format"),
     sheet = chr("sheet"), rows = int("rows"), columns = int("columns"),
+    file_columns = int("file_columns"),
+    selected_columns = int("selected_columns"),
     values_used = int("values_used"),
     declared_origin = chr("declared_origin"),
     sampled = vapply(records, .record_logical, logical(1),
@@ -611,6 +629,12 @@ biotrace_authenticity_outputs <- function(outputs) {
   if (is.list(replay) && length(replay) > 0L) {
     best <- replay$best_match
     truncated <- if (isTRUE(replay$truncated)) "yes" else "no"
+    stop_reason <- replay$stop_reason
+    if (!is.null(stop_reason) && length(stop_reason) == 1L &&
+        !is.na(stop_reason)) {
+      truncated <- sprintf("%s (stop reason: %s)", truncated,
+                           stop_reason)
+    }
     if (is.list(best) && !is.null(best$net_bits)) {
       add(sprintf(
         "Seed replay: best match net bits %s; search truncated: %s",
