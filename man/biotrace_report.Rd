@@ -60,6 +60,14 @@ The report JSON follows the upstream
 \code{biotrace-report.schema.json} (shipped under
 \verb{inst/extdata/schemas/}). Required fields are \code{schema_version},
 \code{generated_at}, \code{status}, \code{score}, \code{summary}, \code{findings}.
+
+Reports from BioTrace 1.2.0 also carry an \code{authenticity} object
+for the opt-in data authenticity check, with \code{enabled: false}
+when the check is off. It is parsed into a \code{biotrace_authenticity}
+object; see \code{\link[=biotrace_authenticity]{biotrace_authenticity()}}. A report from before 1.2.0
+has no such object and reads, prints and summarises as before.
+The authenticity evidence score is an index, not a probability,
+and is separate from the reproducibility score.
 }
 
 \examples{

@@ -1,0 +1,250 @@
+---
+title: "Data authenticity check"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Data authenticity check}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+# Where the check runs
+
+BioTrace 1.2.0 added an opt-in data authenticity check to the GitHub
+Action. The check examines datasets, figures, reported summary
+statistics and analysis code named in the config, and compares the
+evidence with the origin the authors declared. It runs in GitHub
+Actions through `uses: rotsl/biotrace@v1`. The R package builds the
+config section, validates it against the shipped schema, scaffolds
+the workflow and reads the report. It does not examine data locally.
+
+The check needs BioTrace 1.2.0 or a `v1` tag containing it. Reports
+from older versions have no authenticity object, and the accessors
+below return `NULL`, zero-row data frames and `NA` for them.
+
+```{r setup}
+library(biotrace)
+```
+
+# Building the config in R
+
+The smallest useful section names one dataset and declares its
+origin:
+
+```{r}
+integrity <- biotrace_integrity_config(
+  enabled = TRUE,
+  mode = "advisory",
+  declared_origin = "measured",
+  datasets = list(
+    biotrace_integrity_dataset(
+      id = "assay-results",
+      path = "data/assay_results.csv",
+      columns = list(include = "concentration")
+    )
+  )
+)
+print(integrity)
+```
+
+Write the section into a config file and validate the file. In a
+project, the path is `.github/biotrace.yml`. A temporary file keeps
+this vignette self-contained:
+
+```{r}
+config_file <- tempfile(fileext = ".yml")
+use_biotrace_integrity(integrity, path = config_file)
+validate_biotrace_config(config_file)
+```
+
+`use_biotrace_integrity()` preserves the sections already in the
+file. YAML comments and formatting are not preserved when an
+existing file is rewritten, and the function warns about that. It
+refuses to replace an existing `integrity` section unless
+`overwrite = TRUE`. `use_biotrace(integrity = integrity)` writes
+the section as part of the initial scaffolding.
+
+# Declared origin and mode
+
+`declared_origin` states where the data came from: `measured`,
+`simulated`, `synthetic`, `derived`, `mixed` or `unknown`. It can
+be set for the whole section, per dataset and per figure. The
+specific value wins.
+
+`mode` sets the highest severity the check may raise. `advisory` is
+the default and reports findings as informational. `warning` and
+`error` allow stronger findings to raise severity. The Action
+`fail-on` input still decides whether a finding fails the run.
+
+# Declared simulation
+
+A simulation declares its origin and its seed:
+
+```{r}
+simulation <- biotrace_integrity_config(
+  enabled = TRUE,
+  mode = "advisory",
+  declared_origin = "simulated",
+  datasets = list(
+    biotrace_integrity_dataset(
+      id = "simulated-values",
+      path = "data/simulated_values.csv",
+      format = "auto",
+      columns = list(include = "value"),
+      column_rules = list(value = list(type = "continuous"))
+    )
+  ),
+  code = list(list(glob = "analysis/**/*.py")),
+  seed_replay = biotrace_integrity_seed_replay(
+    enabled = TRUE,
+    declared_seeds = 42,
+    common_seeds = TRUE,
+    search_from = 0,
+    search_to = 999
+  )
+)
+print(simulation)
+```
+
+Setting a seed such as 42 is normal practice for simulation,
+resampling and reproducible analysis. A seed on its own is not
+evidence. When declared simulated values replay from the declared
+seed, the verdict is `consistent_with_declared_origin`. A seed
+match shows generation under a stated hypothesis. It does not show
+intent.
+
+# Workflow outputs
+
+The generated workflow gives the BioTrace step the id `biotrace`.
+Later steps can read the two authenticity outputs:
+
+```yaml
+- name: Show the authenticity verdict
+  run: |
+    echo "Verdict: ${{ steps.biotrace.outputs.authenticity-verdict }}"
+    echo "Score: ${{ steps.biotrace.outputs.authenticity-score }}"
+```
+
+`authenticity-verdict` is the verdict, or the string `disabled`
+when the check is off. `authenticity-score` is the evidence score
+from 0 to 100, or `0` when the check is off.
+`biotrace_authenticity_outputs()` converts those strings in R and
+turns the disabled placeholder score into `NA`:
+
+```{r}
+biotrace_authenticity_outputs(list(
+  "authenticity-verdict" = "disabled",
+  "authenticity-score" = "0"
+))
+```
+
+# Reading a report
+
+The package ships a synthetic example report with the check
+enabled:
+
+```{r}
+report <- read_biotrace_report(system.file(
+  "extdata", "example-authenticity-synthetic-report.json",
+  package = "biotrace"
+))
+print(report)
+```
+
+The authenticity accessors read the same object:
+
+```{r}
+authenticity <- biotrace_authenticity(report)
+print(authenticity)
+biotrace_authenticity_evidence(report)
+biotrace_authenticity_datasets(report)
+biotrace_authenticity_figures(report)
+biotrace_authenticity_label(report)
+```
+
+Three states occur. An enabled report parses in full, as above. A
+disabled report carries the object with `enabled: false`;
+`biotrace_authenticity()` returns `enabled` `FALSE` with verdict
+and score `NA`, and no authenticity label is applied. A report
+from before BioTrace 1.2.0 has no object at all:
+
+```{r}
+old <- read_biotrace_report(system.file(
+  "extdata", "example-report.json", package = "biotrace"
+))
+biotrace_authenticity(old)
+biotrace_authenticity_label(old)
+```
+
+# Verdicts, labels and the evidence score
+
+| Verdict | Label | Meaning |
+| --- | --- | --- |
+| `insufficient_evidence` | `authenticity:insufficient-evidence` (blue) | Too few usable values, or a figure could not be read well enough. |
+| `no_concern_detected` | `authenticity:no-concern` (green) | The checks that could run found nothing. This is not proof that the data are genuine. |
+| `consistent_with_declared_origin` | `authenticity:no-concern` (green) | The evidence matches a declared simulation or synthetic origin. |
+| `synthetic_pattern_detected` | `authenticity:synthetic-pattern` (amber) | The evidence score is in the synthetic pattern band. |
+| `inconsistent_with_declared_origin` | `authenticity:inconsistent` (red) | Strong evidence conflicts with a declared measured origin. |
+| `manual_review_recommended` | `authenticity:manual-review` (purple) | The evidence needs a person to look at it. |
+
+One authenticity label applies at a time. The label is removed
+when the check is disabled.
+
+The evidence score runs from 0 to 100. It is an evidence index,
+not a probability. It is separate from the reproducibility score,
+which keeps its previous meaning.
+
+Evidence is grouped by family: seed replay, arithmetic
+feasibility, duplication, distribution, digits and rounding,
+biological plausibility, figure consistency, metadata and code
+declaration. Each family has a cap, so weak evidence from one
+family cannot reach the top band on its own. The evidence data
+frame carries the family for each record. The upstream guide at
+<https://github.com/rotsl/biotrace/blob/main/docs/authenticity.md>
+gives the caps and the scoring bands.
+
+Optional AI observations in a report are advisory and separate.
+They are not authenticity evidence and they do not change the
+verdict or the score.
+
+# Supported formats
+
+Dataset formats are CSV, TSV, semicolon separated, pipe separated
+and whitespace separated text, plain text tables, JSON, JSON
+Lines, XLSX, ODS, Parquet, NumPy `.npy` and `.npz`, XML tables,
+YAML tables, FASTA, FASTQ, VCF, BED and GFF3 or GTF. Legacy XLS,
+Arrow, Feather, HDF5, H5AD, RDS, RData, SPSS `.sav`, Stata `.dta`,
+SAS XPORT, MATLAB `.mat`, SQLite and DOCX produce an unsupported
+format finding with export advice.
+
+Figure formats are PNG, JPEG, TIFF, SVG and PDF. WebP files are
+recognised, but pixel decoding is not available, so extraction
+abstains and the report asks for PNG, TIFF, SVG or PDF. Figure
+types are `scatter`, `bar`, `line`, `box`, `histogram`, `heatmap`,
+`volcano` and `kaplan_meier`, or `auto`.
+
+# After a manual review verdict
+
+Treat the verdict as a request for material. The report names the
+evidence that would settle the question in
+`recommended_next_evidence`. Raw instrument files settle most
+questions about measured data. The analysis script with its seed
+settles questions about simulated data. An unrounded table settles
+questions about reported means and spreads. If a transformation
+explains a pattern, declare it in the config. If the declared
+origin was wrong, correct it.
+
+# Limits
+
+The report cannot prove data are real. `no_concern_detected` means
+the checks that could run found nothing. Generated data with a
+generator or transform outside the search space may pass, and hand
+written data with realistic noise may pass. The R package cannot
+check data locally; it configures the Action and reads the report
+the Action produced.

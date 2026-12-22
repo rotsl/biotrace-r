@@ -211,6 +211,19 @@
 #     JSON string. We require length > 1 for atomic vectors to count
 #     as arrays; length-1 atomics are treated as scalars.
 .check_type <- function(instance, type, path) {
+  # A schema may give several types, for example ["number", "null"]
+  # for a field that may be null. jsonlite parses that as a list.
+  if (is.list(type) || length(type) > 1L) {
+    ok <- any(vapply(type, function(single) {
+      length(.check_type(instance, single, path)) == 0L
+    }, logical(1)))
+    if (isTRUE(ok)) return(list())
+    return(list(list(
+      path = path,
+      message = paste0("must be of type ",
+                       paste(unlist(type), collapse = " or "))
+    )))
+  }
   ok <- switch(type,
     "object" = is.list(instance) && !is.data.frame(instance) && .is_named_object(instance),
     "array"  = (is.list(instance) && !is.data.frame(instance)) ||
@@ -221,7 +234,7 @@
                 length(instance) > 1L),
     "string" = is.character(instance) && length(instance) == 1L,
     "integer" = is.numeric(instance) && length(instance) == 1L && !is.na(instance) &&
-                as.integer(instance) == instance,
+                is.finite(instance) && instance == floor(instance),
     "number" = is.numeric(instance) && length(instance) == 1L,
     "boolean" = is.logical(instance) && length(instance) == 1L,
     "null" = is.null(instance),
@@ -236,7 +249,10 @@
 .is_named_object <- function(x) {
   if (!is.list(x)) return(FALSE)
   if (length(x) == 0L) {
-    return(!is.null(attr(x, "names")) || !is.null(names(x)))
+    # An empty list is ambiguous in R; it counts as an empty object
+    # here and as an empty array in .check_type(), so `columns: {}`
+    # and `datasets: []` both validate.
+    return(TRUE)
   }
   nms <- names(x)
   !is.null(nms) && all(nzchar(nms))
@@ -267,7 +283,8 @@
 
   # properties
   props <- schema[["properties"]]
-  if (!is.null(props) && is.list(props)) {
+  if (is.null(props)) props <- list()
+  if (is.list(props)) {
     for (nm in names(instance)) {
       if (nm %in% names(props)) {
         sub <- .validate_against_schema(instance[[nm]], props[[nm]],
@@ -278,6 +295,14 @@
           path = paste0(path, ".", nm),
           message = paste0("additional property not allowed")
         )
+      } else if (is.list(schema[["additionalProperties"]])) {
+        # additionalProperties as a schema applies to every field
+        # not named in `properties`, for example each entry of
+        # `integrity.datasets[].column_rules`.
+        sub <- .validate_against_schema(
+          instance[[nm]], schema[["additionalProperties"]],
+          paste0(path, ".", nm))
+        if (length(sub)) errors <- c(errors, sub)
       }
     }
   }

@@ -14,6 +14,7 @@ theme:
 nav:
   - Overview: index.md
   - R interface: r-interface.md
+  - Data authenticity check: authenticity.md
   - Command line interface: cli.md
   - Package metadata: metadata.md
 

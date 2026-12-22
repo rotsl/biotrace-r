@@ -1,0 +1,280 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-08-20T10:30:00Z",
+  "status": "warning",
+  "repository": {
+    "owner": "rotsl",
+    "name": "example-rnaseq"
+  },
+  "pull_request": {
+    "number": 42,
+    "base_sha": "abc1230000000000000000000000000000000000",
+    "head_sha": "def4560000000000000000000000000000000000"
+  },
+  "score": {
+    "reproducibility": 82,
+    "components": [
+      {
+        "name": "environment_definition",
+        "weight": 15,
+        "result": "passed"
+      },
+      {
+        "name": "dependency_lock",
+        "weight": 15,
+        "result": "passed"
+      },
+      {
+        "name": "dependency_constraints",
+        "weight": 10,
+        "result": "passed"
+      },
+      {
+        "name": "random_seed",
+        "weight": 10,
+        "result": "failed",
+        "reason": "No set.seed() call found in analysis/differential_expression.R"
+      },
+      {
+        "name": "documented_entrypoint",
+        "weight": 15,
+        "result": "passed"
+      },
+      {
+        "name": "output_manifest",
+        "weight": 15,
+        "result": "passed"
+      },
+      {
+        "name": "figure_provenance",
+        "weight": 10,
+        "result": "passed"
+      },
+      {
+        "name": "data_checksums",
+        "weight": 5,
+        "result": "passed"
+      },
+      {
+        "name": "session_information",
+        "weight": 5,
+        "result": "not_applicable"
+      }
+    ]
+  },
+  "summary": {
+    "files_checked": 4,
+    "claims_checked": 2,
+    "figures_checked": 3,
+    "findings": 3,
+    "blocking_findings": 0
+  },
+  "findings": [
+    {
+      "id": "stale-output-de-results",
+      "module": "lineage",
+      "severity": "warning",
+      "title": "Possible stale output",
+      "message": "Input data/counts.csv changed but results/de_results.csv did not.",
+      "path": "results/de_results.csv",
+      "label": "results:changed",
+      "deterministic": true,
+      "remediation": "Re-run analysis/differential_expression.R and commit the updated output."
+    },
+    {
+      "id": "figure-stale-figure-2",
+      "module": "figure",
+      "severity": "warning",
+      "title": "Figure may be stale",
+      "message": "Upstream dependency changed since figures/figure_2.png was generated.",
+      "path": "figures/figure_2.png",
+      "label": "figure:stale",
+      "deterministic": true,
+      "remediation": "Regenerate figures/figure_2.png from the current results/de_results.csv."
+    },
+    {
+      "id": "metadata-valid",
+      "module": "files",
+      "severity": "info",
+      "title": "Metadata valid",
+      "message": "data/sample_metadata.csv has 6 rows and 3 columns; all required columns present.",
+      "path": "data/sample_metadata.csv",
+      "label": "metadata:valid",
+      "deterministic": true
+    }
+  ],
+  "claims": [
+    {
+      "id": "il6-treatment-effect",
+      "status": "verified",
+      "assertions": [
+        {
+          "field": "log2FoldChange",
+          "operator": ">=",
+          "value": 1.7,
+          "passed": true
+        },
+        {
+          "field": "padj",
+          "operator": "<",
+          "value": 0.01,
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "lineage": [
+    {
+      "id": "differential-expression",
+      "status": "warning"
+    }
+  ],
+  "ai": {
+    "enabled": false,
+    "status": "disabled",
+    "provider": "",
+    "advisory_only": true,
+    "observations": []
+  },
+  "authenticity": {
+    "schema_version": "1.0",
+    "enabled": true,
+    "mode": "advisory",
+    "declared_origin": "measured",
+    "verdict": "manual_review_recommended",
+    "evidence_score": 55,
+    "score_label": "evidence_index",
+    "calibrated_probability": null,
+    "stability": "unstable",
+    "label": "authenticity:manual-review",
+    "datasets": [
+      {
+        "id": "assay-results",
+        "path": "data/assay_results.csv",
+        "format": "csv",
+        "rows": 60,
+        "columns": 2,
+        "values_used": 60,
+        "declared_origin": "measured",
+        "parse_warnings": [],
+        "sampled": false
+      }
+    ],
+    "figures": [
+      {
+        "id": "figure-2",
+        "path": "figures/figure_2.svg",
+        "format": "svg",
+        "type": "scatter",
+        "panels": 1,
+        "series": [
+          "series_1"
+        ],
+        "points_extracted": 48,
+        "median_extraction_uncertainty": 0.01,
+        "calibration_source": "config",
+        "absolute_values": true,
+        "declared_origin": "measured",
+        "parse_warnings": []
+      }
+    ],
+    "seed_replay": {
+      "enabled": true,
+      "generators_tried": [
+        "python_random",
+        "numpy_pcg64",
+        "r_mersenne_twister"
+      ],
+      "seeds_tried": 10042,
+      "hypotheses_counted": 123456,
+      "best_match": null,
+      "truncated": false,
+      "searched_space": "declared and common seeds, then range 0-9999"
+    },
+    "evidence": [
+      {
+        "code": "authenticity.digits_heaping",
+        "module": "authenticity",
+        "family": "digits_rounding",
+        "dataset_id": "assay-results",
+        "column": "concentration",
+        "test": "terminal digit heaping",
+        "sample_size": 60,
+        "statistic": 18.2,
+        "p_value": 0.001,
+        "q_value": 0.004,
+        "effect_size": 0.31,
+        "direction": "supports_generated",
+        "contribution": 30,
+        "explanation": "Terminal digits heap on 0 and 5 more often than the recorded resolution explains.",
+        "confounders_checked": [
+          "declared rounding"
+        ],
+        "example_values": [
+          999.123
+        ]
+      },
+      {
+        "code": "authenticity.duplication_rows",
+        "module": "authenticity",
+        "family": "duplication",
+        "dataset_id": "assay-results",
+        "test": "exact duplicate rows",
+        "sample_size": 60,
+        "statistic": 4,
+        "p_value": null,
+        "q_value": null,
+        "effect_size": 0.07,
+        "direction": "supports_generated",
+        "contribution": 35,
+        "explanation": "Four rows repeat exactly.",
+        "confounders_checked": [
+          "group design columns"
+        ]
+      },
+      {
+        "code": "authenticity.figure_dataset_mismatch",
+        "module": "authenticity",
+        "family": "figure_consistency",
+        "figure_id": "figure-2",
+        "test": "figure points against dataset rows",
+        "sample_size": 48,
+        "statistic": 3,
+        "p_value": null,
+        "q_value": null,
+        "effect_size": null,
+        "direction": "inconsistent",
+        "contribution": 25,
+        "explanation": "Three figure points have no matching dataset row within tolerance.",
+        "confounders_checked": [
+          "extraction uncertainty"
+        ]
+      }
+    ],
+    "evidence_total": 3,
+    "evidence_truncated": false,
+    "findings": [
+      {
+        "code": "authenticity.verdict",
+        "title": "Data authenticity: manual review recommended",
+        "severity": "info"
+      }
+    ],
+    "code_evidence": [],
+    "manuscript_statistics": [],
+    "confounders_checked": [
+      "declared rounding",
+      "extraction uncertainty"
+    ],
+    "confounders_not_checked": [
+      "instrument resolution was not declared for absorbance"
+    ],
+    "recommended_next_evidence": [
+      "raw instrument files",
+      "the unrounded table"
+    ],
+    "limits_hit": [],
+    "checks_skipped": [],
+    "note": "No concern detected means the checks that could run found nothing. It does not mean the data are genuine."
+  }
+}

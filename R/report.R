@@ -16,6 +16,14 @@
 #' `inst/extdata/schemas/`). Required fields are `schema_version`,
 #' `generated_at`, `status`, `score`, `summary`, `findings`.
 #'
+#' Reports from BioTrace 1.2.0 also carry an `authenticity` object
+#' for the opt-in data authenticity check, with `enabled: false`
+#' when the check is off. It is parsed into a `biotrace_authenticity`
+#' object; see [biotrace_authenticity()]. A report from before 1.2.0
+#' has no such object and reads, prints and summarises as before.
+#' The authenticity evidence score is an index, not a probability,
+#' and is separate from the reproducibility score.
+#'
 #' @param file `[character(1)]` Path to a BioTrace report JSON file.
 #' @param return_errors `[logical(1)]` Return a list of validation
 #'   errors instead of throwing? Used by
@@ -96,6 +104,13 @@ read_biotrace_report <- function(file) {
   )
   if (is.null(obj)) obj <- list()
 
+  # Parse the authenticity object when present. A missing object
+  # (a report from before BioTrace 1.2.0) is not an error; a
+  # malformed one is.
+  if ("authenticity" %in% names(obj)) {
+    obj$authenticity <- .parse_authenticity(obj$authenticity)
+  }
+
   structure(
     obj,
     class = "biotrace_report",
@@ -131,8 +146,7 @@ summary.biotrace_report <- function(object, ...) {
   findings <- .field(report, "findings")
   by_sev <- .findings_by_severity(findings)
 
-  structure(
-    list(
+  result <- list(
       status = .field(report, "status"),
       score = repro,
       findings_count = if (is.list(summ)) summ[["findings"]] else length(findings),
@@ -143,9 +157,16 @@ summary.biotrace_report <- function(object, ...) {
       generated_at = .field(report, "generated_at"),
       findings_by_severity = by_sev,
       source = attr(report, "source")
-    ),
-    class = "biotrace_report_summary"
-  )
+    )
+  # The authenticity element appears only when the report carries
+  # an authenticity object, so summaries of older reports keep
+  # their previous shape. For a disabled check it records
+  # enabled = FALSE with verdict and score NA.
+  auth <- .as_authenticity(report)
+  if (!is.null(auth)) {
+    result$authenticity <- summary.biotrace_authenticity(auth)
+  }
+  structure(result, class = "biotrace_report_summary")
 }
 
 # Friendly human-readable rendering used by both print() and the CLI
@@ -179,6 +200,10 @@ summary.biotrace_report <- function(object, ...) {
   }
   if (!is.null(s$figures_checked) && !is.na(s$figures_checked)) {
     add(sprintf("Figures checked: %d", as.integer(s$figures_checked)))
+  }
+  auth <- .as_authenticity(report)
+  if (!is.null(auth) && isTRUE(auth$enabled)) {
+    add(.render_authenticity(auth))
   }
   src <- attr(report, "source")
   if (!is.null(src)) add(sprintf("Source: %s", src))

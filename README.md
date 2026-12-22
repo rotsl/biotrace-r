@@ -2,11 +2,11 @@
 
 [![R-universe status](https://rotsl.r-universe.dev/badges/biotrace)](https://rotsl.r-universe.dev/biotrace)
 [![R CMD check](https://github.com/rotsl/biotrace-r/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/rotsl/biotrace-r/actions/workflows/R-CMD-check.yaml)
-[![Documentation](https://github.com/rotsl/biotrace-r/actions/workflows/pages.yml/badge.svg)](https://rotsl.github.io/biotrace-r/)
+[![Documentation](https://github.com/rotsl/biotrace-r/actions/workflows/pages.yml/badge.svg)](https://rotsl.automatorpi.uk/biotrace-r/)
 
 `biotrace` is the R integration package for the BioTrace GitHub Action. BioTrace traces biological results from data and code to figures and scientific claims. It runs as a GitHub Action, referenced by `uses: rotsl/biotrace@v1` in a workflow file.
 
-This package does not ship or run the upstream TypeScript engine. The engine runs only through GitHub. The R package contains configuration helpers, a workflow scaffolder, a report reader, and a command line interface.
+This package does not ship or run the upstream TypeScript engine. The engine runs only through GitHub. The R package provides configuration and authenticity helpers, workflow scaffolding, report readers, a GitHub workflow helper, and a command line interface.
 
 ## Package structure
 
@@ -24,9 +24,9 @@ rotsl/rotsl.r-universe.dev    R-universe registry
 
 The package is split into four layers:
 
-- Configuration helpers write and validate the BioTrace YAML config file.
+- Configuration helpers write and validate the BioTrace YAML config file, including the opt-in authenticity settings.
 - Workflow scaffolding writes the GitHub workflow YAML that calls the upstream Action.
-- Report readers parse the JSON report the Action produces.
+- Report readers parse the JSON report, including authenticity results, evidence, datasets, and figures.
 - A GitHub helper can trigger or inspect an existing BioTrace workflow.
 
 The upstream BioTrace Action is an external dependency. The package does not modify it, vendor its source code, or run it locally.
@@ -45,11 +45,11 @@ install.packages(
 )
 ```
 
-The tagged source is also available from GitHub:
+To install the GitHub source at v0.2.0:
 
 ```r
 # install.packages("pak")
-pak::pak("rotsl/biotrace-r@v0.1.0")
+pak::pak("rotsl/biotrace-r@v0.2.0")
 ```
 
 ## Quick start
@@ -86,8 +86,32 @@ biotrace github run --repo rotsl/biotrace-r --action trigger --dry-run
 
 The CLI does not provide a `biotrace check` subcommand. There is no local execution of the upstream TypeScript engine in this package, so a `check` command would be misleading. The closest equivalent is `biotrace github run`, which talks to GitHub.
 
+## Data authenticity check
+
+BioTrace 1.2.0 added an opt-in data authenticity check to the Action. It examines datasets, figures, reported summary statistics and analysis code named in the config, and compares the evidence with the origin the authors declared. The check runs in GitHub Actions. The R package builds the config section and reads the report.
+
+```r
+integrity <- biotrace_integrity_config(
+  enabled = TRUE,
+  mode = "advisory",
+  declared_origin = "measured",
+  datasets = list(
+    biotrace_integrity_dataset(
+      id = "assay-results",
+      path = "data/assay_results.csv",
+      columns = list(include = "concentration")
+    )
+  )
+)
+use_biotrace_integrity(integrity)
+validate_biotrace_config(".github/biotrace.yml")
+```
+
+After a run, `biotrace_authenticity()` and its evidence, dataset, figure, and label accessors read the report. `biotrace_authenticity_outputs()` converts the Action's output strings to R values. The CLI can print authenticity results with `biotrace report biotrace-report.json --authenticity` or export evidence with `--authenticity-evidence-csv`. The evidence score is an index from 0 to 100, not a probability. A verdict of `no_concern_detected` means the checks that could run found nothing. It does not mean the data are genuine.
+
 ## Scope
 
+- The data authenticity check needs BioTrace 1.2.0 or a `v1` tag containing it, and it runs in the Action.
 - The package does not run the upstream BioTrace TypeScript engine locally.
 - The package does not modify `rotsl/biotrace`.
 - Generated workflows do not contain GitHub tokens. The default workflow uses `${{ github.token }}`, which GitHub Actions substitutes at run time.

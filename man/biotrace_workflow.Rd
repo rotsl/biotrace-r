@@ -37,7 +37,8 @@ use_biotrace(
   include_workflow_dispatch = FALSE,
   upload_report = TRUE,
   extra_inputs = list(),
-  overwrite = FALSE
+  overwrite = FALSE,
+  integrity = NULL
 )
 }
 \arguments{
@@ -78,6 +79,14 @@ current working directory, or the nearest directory containing
 \item{workflow_path}{\verb{[character(1)]} Path (relative to \code{project})
 of the GitHub workflow YAML file. Defaults to
 \code{.github/workflows/biotrace.yml}.}
+
+\item{integrity}{An integrity section from
+\code{\link[=biotrace_integrity_config]{biotrace_integrity_config()}} for the opt-in data authenticity
+check, or \code{NULL} (the default) to scaffold the configuration
+exactly as before. The check runs in the Action and needs
+BioTrace 1.2.0 or a \code{v1} tag containing it. \code{TRUE} is not a
+placeholder: an enabled section needs named datasets or
+figures.}
 }
 \value{
 \itemize{

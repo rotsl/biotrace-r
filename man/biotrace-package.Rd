@@ -15,11 +15,16 @@ that Action. It does not ship or run the upstream TypeScript engine.
 The package provides four kinds of helpers:
 \itemize{
 \item Configuration helpers: \code{\link[=write_biotrace_config]{write_biotrace_config()}},
-\code{\link[=read_biotrace_config]{read_biotrace_config()}}, \code{\link[=validate_biotrace_config]{validate_biotrace_config()}}.
+\code{\link[=read_biotrace_config]{read_biotrace_config()}}, \code{\link[=validate_biotrace_config]{validate_biotrace_config()}},
+\code{\link[=biotrace_integrity_config]{biotrace_integrity_config()}} and
+\code{\link[=use_biotrace_integrity]{use_biotrace_integrity()}} for the opt-in data authenticity
+check, which runs in the Action and needs BioTrace 1.2.0 or a
+\code{v1} tag containing it.
 \item Workflow scaffolding: \code{\link[=use_biotrace]{use_biotrace()}}, \code{\link[=write_biotrace_workflow]{write_biotrace_workflow()}},
 \code{\link[=biotrace_workflow_text]{biotrace_workflow_text()}}.
 \item Report readers: \code{\link[=read_biotrace_report]{read_biotrace_report()}},
-\code{\link[=validate_biotrace_report]{validate_biotrace_report()}}, \code{\link[=summary.biotrace_report]{summary.biotrace_report()}}.
+\code{\link[=validate_biotrace_report]{validate_biotrace_report()}}, \code{\link[=summary.biotrace_report]{summary.biotrace_report()}},
+\code{\link[=biotrace_authenticity]{biotrace_authenticity()}}.
 \item GitHub integration: \code{\link[=run_biotrace_github]{run_biotrace_github()}}.
 }
 

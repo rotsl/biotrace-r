@@ -50,7 +50,7 @@ default_biotrace_config <- function() {
 #' @rdname biotrace_config
 #' @export
 default_biotrace_config_text <- function() {
-  yaml::as.yaml(list(version = 1L), indent.mapping.sequence = TRUE)
+  .config_yaml_text(list(version = 1L))
 }
 
 # Resolve a `config` argument that might be a path, NULL, or a list.
@@ -106,7 +106,7 @@ write_biotrace_config <- function(path, config = default_biotrace_config(),
     )
   }
 
-  obj <- .normalize_config_arg(config)
+  obj <- .prepare_config_for_yaml(.normalize_config_arg(config))
 
   # Validate before writing. A write that produced an invalid config
   # would be a footgun for callers scaffolding a fresh project.
@@ -115,7 +115,7 @@ write_biotrace_config <- function(path, config = default_biotrace_config(),
     paste0(e$path, ": ", e$message)
   }, character(1)))
 
-  text <- yaml::as.yaml(obj, indent.mapping.sequence = TRUE)
+  text <- .config_yaml_text(obj)
   .write_text_utf8(path, text)
   invisible(normalizePath(path, mustWork = TRUE))
 }

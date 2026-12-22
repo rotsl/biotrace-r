@@ -12,7 +12,8 @@
 #   biotrace config validate [path]
 #   biotrace workflow print
 #   biotrace workflow write [--path <path>] [--force]
-#   biotrace report [path]
+#   biotrace report [path] [--authenticity]
+#                        [--authenticity-evidence-csv <path>] [--force]
 #   biotrace github run --repo owner/name [--action trigger|list-runs|list-workflows] [--dry-run]
 #
 # Exit codes:
@@ -98,7 +99,8 @@ biotrace_cli <- function(argv = commandArgs(trailingOnly = TRUE)) {
     "  biotrace config validate [<path>]",
     "  biotrace workflow print",
     "  biotrace workflow write [--path <path>] [--force]",
-    "  biotrace report [<path>]",
+    "  biotrace report [<path>] [--authenticity]",
+    "  biotrace report [<path>] --authenticity-evidence-csv <path> [--force]",
     "  biotrace github run --repo <owner/name> [--action <action>] [--dry-run]",
     "",
     "Subcommands:",
@@ -108,12 +110,16 @@ biotrace_cli <- function(argv = commandArgs(trailingOnly = TRUE)) {
     "  workflow print   Print the BioTrace workflow YAML.",
     "  workflow write   Write the BioTrace workflow YAML.",
     "  report           Print a summary of a BioTrace JSON report.",
+    "                   --authenticity prints the authenticity section.",
+    "                   --authenticity-evidence-csv writes evidence rows",
+    "                   to a CSV file (--force replaces an existing file).",
     "  github run       Trigger or inspect the BioTrace workflow on GitHub.",
     "",
     "Notes:",
     "  The actual BioTrace engine runs through the upstream GitHub",
     "  Action (uses: rotsl/biotrace@v1). This CLI does not execute",
-    "  BioTrace locally.",
+    "  BioTrace locally. Authenticity checks run in the GitHub",
+    "  Action; the CLI reads the report the Action produced.",
     "",
     "Exit codes:",
     "  0  success",
@@ -277,8 +283,14 @@ biotrace_cli <- function(argv = commandArgs(trailingOnly = TRUE)) {
 }
 
 .cli_report <- function(argv) {
-  parsed <- .parse_cli_args(argv, known_flags = character(0), bool_flags = character(0))
+  parsed <- .parse_cli_args(
+    argv,
+    known_flags = c("--authenticity-evidence-csv"),
+    bool_flags = c("--authenticity", "--force")
+  )
   path <- if (length(parsed$positionals) >= 1L) parsed$positionals[[1L]] else "biotrace-report.json"
+  authenticity_only <- isTRUE(parsed$flags$authenticity)
+  evidence_csv <- parsed$flags[["authenticity-evidence-csv"]]
 
   if (!.exists_file(path)) {
     cat(sprintf("File not found: %s\n", path))
@@ -295,7 +307,46 @@ biotrace_cli <- function(argv = commandArgs(trailingOnly = TRUE)) {
   }
 
   report <- read_biotrace_report(path)
-  print(report)
+
+  # A verdict on its own never changes the exit code. Severity was
+  # decided upstream by the configured mode and the Action fail-on
+  # input; the CLI reads the report and does not re-decide it.
+  if (!is.null(evidence_csv)) {
+    if (.exists_file(evidence_csv) && !isTRUE(parsed$flags$force)) {
+      cat(sprintf(
+        "Refusing to overwrite existing file: %s. Pass --force to replace it.\n",
+        evidence_csv))
+      return(1L)
+    }
+    evidence <- biotrace_authenticity_evidence(report)
+    # The CSV holds the evidence data frame without example values
+    # or extracted points. The list column is joined into one field.
+    evidence$confounders_checked <- vapply(
+      evidence$confounders_checked,
+      function(v) paste(v, collapse = "; "),
+      character(1)
+    )
+    .ensure_parent_dir(evidence_csv)
+    utils::write.csv(evidence, evidence_csv, row.names = FALSE)
+    cat(sprintf("Wrote %s\n", evidence_csv))
+  }
+
+  if (authenticity_only) {
+    auth <- biotrace_authenticity(report)
+    if (is.null(auth)) {
+      cat(paste0("This report has no authenticity section. It may ",
+                 "predate BioTrace 1.2.0.\n"))
+    } else if (!auth$enabled) {
+      cat("The authenticity check was disabled for this report.\n")
+    } else {
+      print(auth)
+    }
+    return(invisible(0L))
+  }
+
+  if (is.null(evidence_csv)) {
+    print(report)
+  }
   invisible(0L)
 }
 

@@ -50,6 +50,13 @@
 #'   `ai-provider`, etc.
 #' @param overwrite `[logical(1)]` Overwrite existing files. Defaults
 #'   to `FALSE`.
+#' @param integrity An integrity section from
+#'   [biotrace_integrity_config()] for the opt-in data authenticity
+#'   check, or `NULL` (the default) to scaffold the configuration
+#'   exactly as before. The check runs in the Action and needs
+#'   BioTrace 1.2.0 or a `v1` tag containing it. `TRUE` is not a
+#'   placeholder: an enabled section needs named datasets or
+#'   figures.
 #' @param path `[character(1)]` For [write_biotrace_workflow()], the
 #'   path to write. For [biotrace_workflow_text()], ignored.
 #'
@@ -300,7 +307,12 @@ use_biotrace <- function(project = NULL,
                          include_workflow_dispatch = FALSE,
                          upload_report = TRUE,
                          extra_inputs = list(),
-                         overwrite = FALSE) {
+                         overwrite = FALSE,
+                         integrity = NULL) {
+  config <- default_biotrace_config()
+  if (!is.null(integrity)) {
+    config <- add_biotrace_integrity(config, integrity)
+  }
   root <- .resolve_project(project)
   config_abs <- fs::path_abs(config_path, start = root)
   workflow_abs <- fs::path_abs(workflow_path, start = root)
@@ -310,7 +322,7 @@ use_biotrace <- function(project = NULL,
   # the upstream Action expects a path relative to the repo root
   # (where actions/checkout lands). The default `.github/biotrace.yml`
   # is already in that form.
-  write_biotrace_config(config_abs, config = default_biotrace_config(),
+  write_biotrace_config(config_abs, config = config,
                         overwrite = overwrite)
 
   write_biotrace_workflow(

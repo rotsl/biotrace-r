@@ -21,7 +21,15 @@ biotrace workflow write .github/workflows/biotrace.yml
 
 ```text
 biotrace report biotrace-report.json
+biotrace report biotrace-report.json --authenticity
+biotrace report biotrace-report.json --authenticity-evidence-csv evidence.csv
 ```
+
+`--authenticity` prints the authenticity section of the report.
+`--authenticity-evidence-csv` writes the evidence rows to a CSV
+file and refuses to replace an existing file unless `--force` is
+given. Authenticity checks run in the GitHub Action. The CLI reads
+the report the Action produced.
 
 ## GitHub integration
 

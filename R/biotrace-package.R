@@ -8,11 +8,16 @@
 #' The package provides four kinds of helpers:
 #'
 #' - Configuration helpers: [write_biotrace_config()],
-#'   [read_biotrace_config()], [validate_biotrace_config()].
+#'   [read_biotrace_config()], [validate_biotrace_config()],
+#'   [biotrace_integrity_config()] and
+#'   [use_biotrace_integrity()] for the opt-in data authenticity
+#'   check, which runs in the Action and needs BioTrace 1.2.0 or a
+#'   `v1` tag containing it.
 #' - Workflow scaffolding: [use_biotrace()], [write_biotrace_workflow()],
 #'   [biotrace_workflow_text()].
 #' - Report readers: [read_biotrace_report()],
-#'   [validate_biotrace_report()], [summary.biotrace_report()].
+#'   [validate_biotrace_report()], [summary.biotrace_report()],
+#'   [biotrace_authenticity()].
 #' - GitHub integration: [run_biotrace_github()].
 #'
 #' The installed CLI (`biotrace`) wraps the same R API. Run
@@ -69,7 +74,7 @@ biotrace_version <- function() {
   # BioTrace package.json version at the time of authoring. Used only for
   # documentation; biotrace does not assert this at runtime, because the
   # upstream release tag is the contract that matters to consumers.
-  "1.1.0"
+  "1.2.0"
 }
 
 # The installed version of this R package. Kept in sync with

@@ -1,0 +1,30 @@
+# Declared simulation form of the integrity section, following the
+# upstream examples/authenticity-simulation example. The upstream
+# example data are synthetic and labelled synthetic. A declared
+# simulation that replays from its seed is reported as consistent
+# with the declared origin. Setting a seed such as 42 is normal
+# practice.
+version: 1
+integrity:
+  enabled: true
+  mode: advisory
+  declared_origin: simulated
+  datasets:
+    - id: simulated-values
+      path: data/simulated_values.csv
+      format: auto
+      columns:
+        include:
+          - value
+      column_rules:
+        value:
+          type: continuous
+  code:
+    - glob: "analysis/**/*.py"
+  seed_replay:
+    enabled: true
+    declared_seeds:
+      - 42
+    common_seeds: true
+    search_from: 0
+    search_to: 999

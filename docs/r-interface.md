@@ -51,3 +51,12 @@ request <- run_biotrace_github(
 ```
 
 Live requests read credentials from `GITHUB_TOKEN`, `GH_TOKEN`, or an environment variable named by `token_env`. Tokens are not stored in generated files.
+
+## Data authenticity check
+
+`biotrace_integrity_config()` builds the opt-in `integrity`
+section, and `use_biotrace_integrity()` writes it into the config
+file. `biotrace_authenticity()` and the related accessors read the
+result from a report. The check itself runs in the Action and
+needs BioTrace 1.2.0 or a `v1` tag containing it. The
+[authenticity page](authenticity.md) gives the details.

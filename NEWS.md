@@ -1,3 +1,12 @@
+# biotrace (development version)
+
+## Data authenticity check
+
+- Added config helpers for the opt-in `integrity` section from BioTrace 1.2.0: `biotrace_integrity_config()`, `biotrace_integrity_dataset()`, `biotrace_integrity_figure()`, `biotrace_integrity_axis()`, `biotrace_integrity_seed_replay()`, `add_biotrace_integrity()` and `use_biotrace_integrity()`. `use_biotrace()` gained an optional `integrity` argument.
+- `read_biotrace_report()` parses the `authenticity` report object. New accessors are `biotrace_authenticity()`, `biotrace_authenticity_evidence()`, `biotrace_authenticity_datasets()`, `biotrace_authenticity_figures()`, `biotrace_authenticity_label()` and `biotrace_authenticity_outputs()`. Reports with no authenticity object and reports with the check disabled keep their previous print output.
+- The CLI gained `biotrace report --authenticity` and `biotrace report --authenticity-evidence-csv`. Authenticity checks run in the GitHub Action. The CLI reads the report.
+- The shipped schema copies now match BioTrace 1.2.0. The check needs BioTrace 1.2.0 or a `v1` tag containing it.
+
 # biotrace 0.1.0
 
 First production release of the R integration package for the BioTrace GitHub Action.
