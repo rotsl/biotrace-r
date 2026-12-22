@@ -1,4 +1,4 @@
-# biotrace (development version)
+# biotrace 0.2.0
 
 ## Data authenticity check
 
