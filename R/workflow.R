@@ -53,10 +53,10 @@
 #' @param integrity An integrity section from
 #'   [biotrace_integrity_config()] for the opt-in data authenticity
 #'   check, or `NULL` (the default) to scaffold the configuration
-#'   exactly as before. The check runs in the Action and needs
-#'   BioTrace 1.2.0 or a `v1` tag containing it. `TRUE` is not a
-#'   placeholder: an enabled section needs named datasets or
-#'   figures.
+#'   exactly as before. The check runs in the Action. For the latest
+#'   features, use BioTrace 1.3.0 or a `v1` tag containing it.
+#'   `TRUE` is not a placeholder: an enabled section needs named
+#'   datasets or figures.
 #' @param path `[character(1)]` For [write_biotrace_workflow()], the
 #'   path to write. For [biotrace_workflow_text()], ignored.
 #'

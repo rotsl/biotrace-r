@@ -1,7 +1,8 @@
 # Example integrity section for the opt-in data authenticity check.
-# The check runs in the BioTrace GitHub Action (BioTrace 1.2.0 or a
-# v1 tag containing it), not in this R package. The dataset named
-# here is an example path; no data file ships with the package.
+# The check runs in the BioTrace GitHub Action, not in this R package.
+# For the latest features, use BioTrace 1.3.0 or a v1 tag containing it.
+# The dataset named here is an example path; no data file ships with
+# the package.
 version: 1
 integrity:
   enabled: true

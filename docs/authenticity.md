@@ -8,7 +8,8 @@ runs in GitHub Actions through `uses: rotsl/biotrace@v1`. The R
 package builds the config section, validates it, scaffolds the
 workflow and reads the report. It does not examine data locally.
 
-The check needs BioTrace 1.2.0 or a `v1` tag containing it.
+For the features described here, use BioTrace 1.3.0 or a `v1`
+tag containing it.
 
 ## Configuration
 

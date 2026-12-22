@@ -2,10 +2,10 @@
 #'
 #' These helpers build the opt-in `integrity` section of a BioTrace
 #' configuration file. The authenticity check itself runs in the
-#' BioTrace GitHub Action (`uses: rotsl/biotrace@v1`, BioTrace 1.2.0
-#' or a `v1` tag containing it). This package does not examine
-#' datasets, figures or manuscripts locally, and it does not read the
-#' files named in the section.
+#' BioTrace GitHub Action (`uses: rotsl/biotrace@v1`). For the latest
+#' features, use BioTrace 1.3.0 or a `v1` tag containing it. This
+#' package does not examine datasets, figures or manuscripts locally,
+#' and it does not read the files named in the section.
 #'
 #' `biotrace_integrity_config()` builds the whole section.
 #' `biotrace_integrity_dataset()`, `biotrace_integrity_figure()`,

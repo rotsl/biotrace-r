@@ -111,7 +111,7 @@ After a run, `biotrace_authenticity()` and its evidence, dataset, figure, and la
 
 ## Scope
 
-- The data authenticity check needs BioTrace 1.2.0 or a `v1` tag containing it, and it runs in the Action.
+- The data authenticity check runs in the Action. For the latest features, use BioTrace 1.3.0 or a `v1` tag containing it.
 - The package does not run the upstream BioTrace TypeScript engine locally.
 - The package does not modify `rotsl/biotrace`.
 - Generated workflows do not contain GitHub tokens. The default workflow uses `${{ github.token }}`, which GitHub Actions substitutes at run time.

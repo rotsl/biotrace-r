@@ -11,8 +11,8 @@
 #'   [read_biotrace_config()], [validate_biotrace_config()],
 #'   [biotrace_integrity_config()] and
 #'   [use_biotrace_integrity()] for the opt-in data authenticity
-#'   check, which runs in the Action and needs BioTrace 1.2.0 or a
-#'   `v1` tag containing it.
+#'   check, which runs in the Action. For the latest features, use
+#'   BioTrace 1.3.0 or a `v1` tag containing it.
 #' - Workflow scaffolding: [use_biotrace()], [write_biotrace_workflow()],
 #'   [biotrace_workflow_text()].
 #' - Report readers: [read_biotrace_report()],
