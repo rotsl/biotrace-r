@@ -24,7 +24,7 @@ Actions through `uses: rotsl/biotrace@v1`. The R package builds the
 config section, validates it against the shipped schema, scaffolds
 the workflow and reads the report. It does not examine data locally.
 
-For the features described here, use BioTrace 1.3.0 or a `v1` tag
+For the features described here, use BioTrace 1.4.0 or a `v1` tag
 containing it. Reports from before BioTrace 1.2.0 have no authenticity
 object, and the accessors below return `NULL`, zero-row data frames
 and `NA` for them.
@@ -262,7 +262,7 @@ distributions are parameter-grid transform hypotheses, apart from
 Python and R sample permutation forms for declared seeds.
 
 The seed replay object gives `stop_reason` (`complete`,
-`decisive_match`, `budget_exhausted` or `not_run`) beside
+`decisive_match`, `budget_exhausted`, `series_limit` or `not_run`) beside
 `coverage_complete`. Older reports without `searched_space`,
 `coverage_complete` or `stop_reason` still read; the fields are
 absent or `NA` in summaries.

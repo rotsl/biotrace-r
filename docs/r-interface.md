@@ -58,5 +58,5 @@ Live requests read credentials from `GITHUB_TOKEN`, `GH_TOKEN`, or an environmen
 section, and `use_biotrace_integrity()` writes it into the config
 file. `biotrace_authenticity()` and the related accessors read the
 result from a report. The check itself runs in the Action. For the
-latest features, use BioTrace 1.3.0 or a `v1` tag containing it. The
+latest features, use BioTrace 1.4.0 or a `v1` tag containing it. The
 [authenticity page](authenticity.md) gives the details.

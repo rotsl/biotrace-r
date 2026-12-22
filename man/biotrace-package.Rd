@@ -19,7 +19,7 @@ The package provides four kinds of helpers:
 \code{\link[=biotrace_integrity_config]{biotrace_integrity_config()}} and
 \code{\link[=use_biotrace_integrity]{use_biotrace_integrity()}} for the opt-in data authenticity
 check, which runs in the Action. For the latest features, use
-BioTrace 1.3.0 or a \code{v1} tag containing it.
+BioTrace 1.4.0 or a \code{v1} tag containing it.
 \item Workflow scaffolding: \code{\link[=use_biotrace]{use_biotrace()}}, \code{\link[=write_biotrace_workflow]{write_biotrace_workflow()}},
 \code{\link[=biotrace_workflow_text]{biotrace_workflow_text()}}.
 \item Report readers: \code{\link[=read_biotrace_report]{read_biotrace_report()}},

@@ -10,7 +10,8 @@ biotrace_version()
 A list with elements \code{package} (character version string),
 \code{upstream_repo} (URL), \code{upstream_ref} (Action tag), and
 \code{upstream_action_version} (the \code{package.json} version of upstream
-BioTrace at the time this package was authored).
+BioTrace at the time this package was authored), and
+\code{report_schema_version} (the supported report schema version).
 }
 \description{
 \code{biotrace_version()} returns a list with the package version and the

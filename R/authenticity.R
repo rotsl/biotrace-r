@@ -635,6 +635,10 @@ biotrace_authenticity_outputs <- function(outputs) {
       truncated <- sprintf("%s (stop reason: %s)", truncated,
                            stop_reason)
     }
+    if (!is.null(replay$coverage_fraction)) {
+      truncated <- sprintf("%s; coverage fraction %s", truncated,
+                           format(round(replay$coverage_fraction, 3)))
+    }
     if (is.list(best) && !is.null(best$net_bits)) {
       add(sprintf(
         "Seed replay: best match net bits %s; search truncated: %s",

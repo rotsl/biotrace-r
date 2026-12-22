@@ -247,7 +247,7 @@ written file, invisibly.
 These helpers build the opt-in \code{integrity} section of a BioTrace
 configuration file. The authenticity check itself runs in the
 BioTrace GitHub Action (\code{uses: rotsl/biotrace@v1}). For the latest
-features, use BioTrace 1.3.0 or a \code{v1} tag containing it. This
+features, use BioTrace 1.4.0 or a \code{v1} tag containing it. This
 package does not examine datasets, figures or manuscripts locally,
 and it does not read the files named in the section.
 }

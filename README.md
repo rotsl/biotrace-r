@@ -8,6 +8,28 @@
 
 This package does not ship or run the upstream TypeScript engine. The engine runs only through GitHub. The R package provides configuration and authenticity helpers, workflow scaffolding, report readers, a GitHub workflow helper, and a command line interface.
 
+
+## Reviewer use
+
+A reviewer can run BioTrace against a public repository or
+supplementary files without changing them. Point the config at the
+datasets, figures, manuscript and code supplied with the paper,
+set `integrity.enabled: true`, and read the report. The report
+states the verdict, the evidence, the seed replay coverage
+fraction and stop reason, and an attestation object with the
+config hash, commit SHA, report content hash and lineage output
+hashes. These hashes help compare the report with the stated config
+and outputs; they do not authenticate the report or verify the commit.
+The search covers at most 16 series. If more are available, the report
+marks coverage incomplete and states how many series were searched.
+
+The check does not prove data are real, and it does not prove a
+paper is wrong. Exact seed replay shows values follow a stated
+generator hypothesis. Arithmetic feasibility evidence can identify
+reported numbers that cannot all hold. A missing lineage link can
+leave an output or claim untraceable to its inputs. Limited evidence
+may lead to `insufficient_evidence` or `manual_review_recommended`.
+
 ## Package structure
 
 ```
@@ -45,11 +67,11 @@ install.packages(
 )
 ```
 
-To install the GitHub source at v0.3.0:
+To install the GitHub source at v0.4.0:
 
 ```r
 # install.packages("pak")
-pak::pak("rotsl/biotrace-r@v0.3.0")
+pak::pak("rotsl/biotrace-r@v0.4.0")
 ```
 
 ## Quick start
@@ -111,7 +133,7 @@ After a run, `biotrace_authenticity()` and its evidence, dataset, figure, and la
 
 ## Scope
 
-- The data authenticity check runs in the Action. For the latest features, use BioTrace 1.3.0 or a `v1` tag containing it.
+- The data authenticity check runs in the Action. For the latest features, use BioTrace 1.4.0 or a `v1` tag containing it.
 - The package does not run the upstream BioTrace TypeScript engine locally.
 - The package does not modify `rotsl/biotrace`.
 - Generated workflows do not contain GitHub tokens. The default workflow uses `${{ github.token }}`, which GitHub Actions substitutes at run time.

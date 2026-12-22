@@ -84,7 +84,7 @@ of the GitHub workflow YAML file. Defaults to
 \code{\link[=biotrace_integrity_config]{biotrace_integrity_config()}} for the opt-in data authenticity
 check, or \code{NULL} (the default) to scaffold the configuration
 exactly as before. The check runs in the Action. For the latest
-features, use BioTrace 1.3.0 or a \code{v1} tag containing it.
+features, use BioTrace 1.4.0 or a \code{v1} tag containing it.
 \code{TRUE} is not a placeholder: an enabled section needs named
 datasets or figures.}
 }

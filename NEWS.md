@@ -1,3 +1,7 @@
+# biotrace 0.4.0
+
+- Seed replay coverage fraction and series counts are read and printed. `biotrace_compare_reports()` compares two reports. `biotrace_version()` states the report schema version. The package targets BioTrace 1.4.0 or a `v1` tag containing it.
+
 # biotrace 0.3.0
 
 - Added coverage metadata, legacy report compatibility and updated authenticity documentation.

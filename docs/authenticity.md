@@ -8,7 +8,7 @@ runs in GitHub Actions through `uses: rotsl/biotrace@v1`. The R
 package builds the config section, validates it, scaffolds the
 workflow and reads the report. It does not examine data locally.
 
-For the features described here, use BioTrace 1.3.0 or a `v1`
+For the features described here, use BioTrace 1.4.0 or a `v1`
 tag containing it.
 
 ## Configuration
@@ -176,7 +176,7 @@ distributions are parameter-grid transform hypotheses, apart from
 Python and R sample permutation forms for declared seeds.
 
 The seed replay object gives `stop_reason` (`complete`,
-`decisive_match`, `budget_exhausted` or `not_run`) beside
+`decisive_match`, `budget_exhausted`, `series_limit` or `not_run`) beside
 `coverage_complete`. Older reports without `searched_space`,
 `coverage_complete` or `stop_reason` still read; the fields are
 absent or `NA` in summaries.
@@ -202,6 +202,31 @@ uncertainty, a nominal 1.5-pixel conversion interval in axis
 units when `absolute_values` is true and in normalised 0 to 1
 axis fractions when it is false. It is not a measured extraction
 error and does not include plot-area detection error.
+
+
+## Reviewer use
+
+A reviewer can run BioTrace against a public repository or
+supplementary files without changing them. Point the config at the
+datasets, figures, manuscript and code supplied with the paper,
+set `integrity.enabled: true`, and read the report. The report
+states the verdict, the evidence, the seed replay coverage
+fraction and stop reason, and an attestation object with the
+config hash, commit SHA, report content hash and lineage output
+hashes. These hashes help compare the report with the stated config
+and outputs; they do not authenticate the report or verify the commit.
+The search covers at most 16 series. If more are available, the report
+marks coverage incomplete and states how many series were searched.
+To check the report content hash, remove the top-level `generated_at`
+and `attestation` fields and hash the UTF-8 bytes of compact
+`JSON.stringify()` output. Property order affects the hash.
+
+The check does not prove data are real, and it does not prove a
+paper is wrong. Exact seed replay shows values follow a stated
+generator hypothesis. Arithmetic feasibility evidence can identify
+reported numbers that cannot all hold. A missing lineage link can
+leave an output or claim untraceable to its inputs. Limited evidence
+may lead to `insufficient_evidence` or `manual_review_recommended`.
 
 ## Supported formats
 

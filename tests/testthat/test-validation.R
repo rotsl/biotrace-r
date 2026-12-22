@@ -2,7 +2,8 @@ test_that("biotrace_version returns a list with documented keys", {
   v <- biotrace_version()
   expect_type(v, "list")
   expect_named(v, c("package", "upstream_repo", "upstream_ref",
-                    "upstream_action_version"))
+                    "upstream_action_version",
+    "report_schema_version"))
   expect_match(v$package, "^[0-9]+\\.[0-9]+\\.[0-9]+")
   expect_equal(v$upstream_repo, "https://github.com/rotsl/biotrace")
   expect_equal(v$upstream_ref, "v1")
