@@ -73,7 +73,8 @@ biotrace_integrity_config(
   code = NULL,
   seed_replay = NULL,
   limits = NULL,
-  report = NULL
+  report = NULL,
+  forensics = NULL
 )
 
 \method{print}{biotrace_integrity_config}(x, ...)
@@ -220,6 +221,10 @@ positive whole numbers.}
 \code{include_extracted_points} and \code{include_example_values}, each
 \code{TRUE} or \code{FALSE}. Both default to \code{FALSE} upstream.}
 
+\item{forensics}{\verb{[list]} Image forensics settings from
+\code{\link[=biotrace_integrity_forensics]{biotrace_integrity_forensics()}}, or a plain list with the same
+fields. Defaults to disabled.}
+
 \item{x}{An integrity configuration object.}
 
 \item{...}{Unused.}
@@ -247,7 +252,7 @@ written file, invisibly.
 These helpers build the opt-in \code{integrity} section of a BioTrace
 configuration file. The authenticity check itself runs in the
 BioTrace GitHub Action (\code{uses: rotsl/biotrace@v1}). For the latest
-features, use BioTrace 1.4.0 or a \code{v1} tag containing it. This
+features, use BioTrace 1.5.0 or a \code{v1} tag containing it. This
 package does not examine datasets, figures or manuscripts locally,
 and it does not read the files named in the section.
 }

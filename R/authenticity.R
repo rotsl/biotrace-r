@@ -129,7 +129,8 @@ NULL
 .authenticity_families <- c(
   "seed_replay", "arithmetic_feasibility", "duplication",
   "distribution", "digits_rounding", "biological_plausibility",
-  "figure_consistency", "metadata", "code_declaration"
+  "figure_consistency", "metadata", "code_declaration",
+  "image_forensics", "ai_generation"
 )
 
 .authenticity_directions <- c(

@@ -7,7 +7,7 @@ test_that("comparing a report with itself shows no changes", {
   expect_equal(result$evidence_added, character(0))
   expect_equal(result$evidence_removed, character(0))
   expect_equal(biotrace_version()$report_schema_version, "1.0")
-  expect_equal(biotrace_version()$upstream_action_version, "1.4.0")
+  expect_equal(biotrace_version()$upstream_action_version, "1.5.0")
 })
 
 test_that("comparison distinguishes absent, disabled and enabled authenticity", {

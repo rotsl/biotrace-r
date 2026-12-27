@@ -3,7 +3,7 @@
 #' These helpers build the opt-in `integrity` section of a BioTrace
 #' configuration file. The authenticity check itself runs in the
 #' BioTrace GitHub Action (`uses: rotsl/biotrace@v1`). For the latest
-#' features, use BioTrace 1.4.0 or a `v1` tag containing it. This
+#' features, use BioTrace 1.5.0 or a `v1` tag containing it. This
 #' package does not examine datasets, figures or manuscripts locally,
 #' and it does not read the files named in the section.
 #'
@@ -55,6 +55,9 @@
 #' @param report `[list]` Report options:
 #'   `include_extracted_points` and `include_example_values`, each
 #'   `TRUE` or `FALSE`. Both default to `FALSE` upstream.
+#' @param forensics `[list]` Image forensics settings from
+#'   [biotrace_integrity_forensics()], or a plain list with the same
+#'   fields. Defaults to disabled.
 #' @param id `[character(1)]` Stable dataset or figure identifier.
 #' @param path `[character(1)]` Repository-relative path. For
 #'   `use_biotrace_integrity()`, the configuration file to write.
@@ -736,7 +739,7 @@ biotrace_integrity_config <- function(enabled = TRUE, mode = "advisory",
                                       datasets = NULL, figures = NULL,
                                       manuscripts = NULL, code = NULL,
                                       seed_replay = NULL, limits = NULL,
-                                      report = NULL) {
+                                      report = NULL, forensics = NULL) {
   datasets <- .as_datasets(datasets)
   figures <- .as_figures(figures)
   dataset_ids <- character(0)
@@ -769,7 +772,8 @@ biotrace_integrity_config <- function(enabled = TRUE, mode = "advisory",
       code = .as_path_entries(code, "code"),
       seed_replay = .as_seed_replay(seed_replay),
       limits = .check_limits(limits),
-      report = .check_report_options(report)
+      report = .check_report_options(report),
+      forensics = if (is.null(forensics)) NULL else unclass(forensics)
     )),
     class = c("biotrace_integrity_config", "list")
   )

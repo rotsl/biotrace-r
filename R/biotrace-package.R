@@ -12,7 +12,7 @@
 #'   [biotrace_integrity_config()] and
 #'   [use_biotrace_integrity()] for the opt-in data authenticity
 #'   check, which runs in the Action. For the latest features, use
-#'   BioTrace 1.4.0 or a `v1` tag containing it.
+#'   BioTrace 1.5.0 or a `v1` tag containing it.
 #' - Workflow scaffolding: [use_biotrace()], [write_biotrace_workflow()],
 #'   [biotrace_workflow_text()].
 #' - Report readers: [read_biotrace_report()],
@@ -76,7 +76,7 @@ biotrace_version <- function() {
   # BioTrace package.json version at the time of authoring. Used only for
   # documentation; biotrace does not assert this at runtime, because the
   # upstream release tag is the contract that matters to consumers.
-  "1.4.0"
+  "1.5.0"
 }
 
 # The installed version of this R package. Kept in sync with

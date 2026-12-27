@@ -1,3 +1,8 @@
+# 0.5.0
+
+- Image forensics and batch accessors: `biotrace_authenticity_forensics()`, `biotrace_integrity_forensics()`, `biotrace_batch_summary()` and `biotrace_batch_duplicates()`. The package targets BioTrace 1.5.0 or a `v1` tag containing it.
+- `biotrace_batch_image_overlaps()` reads cross-paper region matches and description differences from a batch summary.
+
 # biotrace 0.4.0
 
 - Seed replay coverage fraction and series counts are read and printed. `biotrace_compare_reports()` compares two reports. `biotrace_version()` states the report schema version. The package targets BioTrace 1.4.0 or a `v1` tag containing it.

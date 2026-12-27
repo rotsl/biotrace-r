@@ -67,11 +67,11 @@ install.packages(
 )
 ```
 
-To install the GitHub source at v0.4.0:
+To install the GitHub source at v0.5.0:
 
 ```r
 # install.packages("pak")
-pak::pak("rotsl/biotrace-r@v0.4.0")
+pak::pak("rotsl/biotrace-r@v0.5.0")
 ```
 
 ## Quick start
@@ -133,7 +133,7 @@ After a run, `biotrace_authenticity()` and its evidence, dataset, figure, and la
 
 ## Scope
 
-- The data authenticity check runs in the Action. For the latest features, use BioTrace 1.4.0 or a `v1` tag containing it.
+- The data authenticity check runs in the Action. For the latest features, use BioTrace 1.5.0 or a `v1` tag containing it.
 - The package does not run the upstream BioTrace TypeScript engine locally.
 - The package does not modify `rotsl/biotrace`.
 - Generated workflows do not contain GitHub tokens. The default workflow uses `${{ github.token }}`, which GitHub Actions substitutes at run time.
@@ -148,3 +148,18 @@ The R integration package lives at <https://github.com/rotsl/biotrace-r>.
 ## License
 
 Apache License (>= 2). See `LICENSE` for the full text. The upstream BioTrace Action is also Apache 2.0.
+
+## Image forensics and batch runs
+
+Image forensics is opt-in under `integrity.forensics`. It checks
+figure files for generator fingerprints, re-compression, palette
+and geometry traces, spliced noise, resampling, copied blocks and
+spectral peaks, with an advisory AI-generation ensemble. Batch
+mode analyses many papers in one workflow run from a manifest,
+with per-item reports, usage accounting and cross-paper duplicate
+figure detection. See `docs/image-forensics.md`.
+
+For batches run with the Action's optional image-region comparison,
+`biotrace_batch_image_overlaps()` reads matched regions, captions and
+description differences from the summary. Review matches against the
+source figures. The R package reads results; it does not run OpenCV.
